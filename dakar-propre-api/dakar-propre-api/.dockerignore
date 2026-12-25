@@ -1,0 +1,6 @@
+target/
+uploads/
+secrets.properties
+.idea/
+*.iml
+*.http
