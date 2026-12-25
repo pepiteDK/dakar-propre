@@ -1,0 +1,115 @@
+### Tests de l'API Dakar Propre – partie citoyen
+### Ouvre ce fichier dans IntelliJ IDEA (ou VS Code + extension REST Client)
+### et clique sur ▶ à côté de chaque requête, dans l'ordre.
+
+@base = http://localhost:8080
+@token = eyJhbGciOiJIUzM4NCJ9.eyJzdWIiOiIyIiwicm9sZSI6IkNJVE9ZRU4iLCJpYXQiOjE3OTc1MzA4MjEsImV4cCI6MTc5ODEzNTYyMX0.4N6Pccc55VZ_Ku5tszkDlUX9hpgIPqGyMS0NLB7bMN6B35t1No_VtfloLiQhSBGC
+### 1. Liste des communes (public, sans jeton)
+GET {{base}}/api/communes
+
+### 2. Connexion d'Awa (compte de test) → copie le "token" de la réponse dans @token ci-dessous
+POST {{base}}/api/auth/connexion
+Content-Type: application/json
+
+{
+  "telephone": "77 123 45 67",
+  "motDePasse": "Test@1234"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+    client.log("Jeton enregistré pour " + response.body.utilisateur.prenom);
+%}
+
+### 3. Inscription d'un nouveau citoyen (crée toujours un rôle CITOYEN)
+POST {{base}}/api/auth/inscription
+Content-Type: application/json
+
+{
+  "prenom": "Fatou",
+  "nom": "Sall",
+  "telephone": "+221 76 555 44 33",
+  "email": "fatou.sall@test.sn",
+  "communeId": 8,
+  "motDePasse": "MonMotDePasse1"
+}
+
+### 4. Mon profil (niveau, rang, compteurs)
+GET {{base}}/api/profil
+Authorization: Bearer {{token}}
+
+### 5. Mes signalements (tous)
+GET {{base}}/api/signalements/mes
+Authorization: Bearer {{token}}
+
+### 6. Mes signalements filtrés par statut
+GET {{base}}/api/signalements/mes?statut=NETTOYE
+Authorization: Bearer {{token}}
+
+### 7. Compteurs de l'accueil
+GET {{base}}/api/signalements/mes/statistiques
+Authorization: Bearer {{token}}
+
+### 8. Détail d'un signalement (id 1 = DP-0001 d'Awa)
+GET {{base}}/api/signalements/1
+Authorization: Bearer {{token}}
+
+### 9. Nouveau signalement avec une photo
+### Mets une vraie image nommee test.jpg a cote de ce fichier.
+POST {{base}}/api/signalements
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=FRONTIERE
+
+--FRONTIERE
+Content-Disposition: form-data; name="typeDechet"
+
+MENAGERS
+--FRONTIERE
+Content-Disposition: form-data; name="latitude"
+
+14.692800
+--FRONTIERE
+Content-Disposition: form-data; name="longitude"
+
+-17.446700
+--FRONTIERE
+Content-Disposition: form-data; name="precisionM"
+
+10
+--FRONTIERE
+Content-Disposition: form-data; name="sourcePosition"
+
+GPS
+--FRONTIERE
+Content-Disposition: form-data; name="description"
+
+Ordures devant l'entrée des HLM 5
+--FRONTIERE
+Content-Disposition: form-data; name="communeId"
+
+8
+--FRONTIERE
+Content-Disposition: form-data; name="photos"; filename="test.jpg"
+Content-Type: image/jpeg
+
+< C:/Users/DELL/Desktop/cours_L3/semestre_2/dev_mobile/proet_examen/IMG/test.jpeg
+--FRONTIERE--
+
+### 10. Notifications
+GET {{base}}/api/notifications
+Authorization: Bearer {{token}}
+
+### 11. Tout marquer comme lu
+PATCH {{base}}/api/notifications/tout-lire
+Authorization: Bearer {{token}}
+
+### 12. Classement de ma commune
+GET {{base}}/api/profil/classement
+Authorization: Bearer {{token}}
+
+### 13. Sécurité : sans jeton → 401
+GET {{base}}/api/signalements/mes
+
+### 14. Sécurité : un citoyen sur une route admin → 403
+GET {{base}}/api/admin/signalements
+Authorization: Bearer {{token}}

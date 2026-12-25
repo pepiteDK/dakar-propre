@@ -1,0 +1,116 @@
+### Tests de l'API Dakar Propre – partie ADMINISTRATEUR
+### Lance les requêtes UNE PAR UNE avec le ▶ à côté de chaque ligne GET / POST / PATCH.
+
+@base = http://localhost:8080
+
+### A1. Connexion de l'admin → le jeton est enregistré tout seul dans {{tokenAdmin}}
+POST {{base}}/api/auth/connexion
+Content-Type: application/json
+
+{
+  "telephone": "770000000",
+  "motDePasse": "Admin@2026"
+}
+
+> {%
+    client.global.set("tokenAdmin", response.body.token);
+    client.log("Jeton admin enregistré, rôle : " + response.body.utilisateur.role);
+%}
+
+### A2. Tableau de bord
+GET {{base}}/api/admin/tableau-de-bord
+Authorization: Bearer {{tokenAdmin}}
+
+### A3. Tous les signalements (du plus ancien au plus récent)
+GET {{base}}/api/admin/signalements
+Authorization: Bearer {{tokenAdmin}}
+
+### A4. Filtrés : seulement ceux en attente
+GET {{base}}/api/admin/signalements?statut=SIGNALE
+Authorization: Bearer {{tokenAdmin}}
+
+### A5. Recherche par mot (référence, adresse ou description)
+GET {{base}}/api/admin/signalements?recherche=canal
+Authorization: Bearer {{tokenAdmin}}
+
+### A6. Points pour la carte (sans les nettoyés)
+GET {{base}}/api/admin/signalements/carte
+Authorization: Bearer {{tokenAdmin}}
+
+### A7. Détail du signalement 4 (ton DP-0004 aux HLM) + infos du citoyen
+GET {{base}}/api/admin/signalements/4
+Authorization: Bearer {{tokenAdmin}}
+
+### A8. Prendre en charge le DP-0004 → historique + notification à Awa
+PATCH {{base}}/api/admin/signalements/4/statut
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "statut": "EN_COURS",
+  "commentaire": "Une équipe passe demain matin."
+}
+
+### A9. Le marquer nettoyé → +10 points pour Awa (une seule fois)
+PATCH {{base}}/api/admin/signalements/4/statut
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "statut": "NETTOYE",
+  "commentaire": "Dépôt enlevé, merci !"
+}
+
+### A10. Règle métier : un signalement nettoyé ne peut plus changer → 400
+PATCH {{base}}/api/admin/signalements/4/statut
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "statut": "EN_COURS"
+}
+
+### A10b. Rejeter un faux signalement (motif obligatoire) → le citoyen reçoit le motif
+PATCH {{base}}/api/admin/signalements/3/statut
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "statut": "REJETE",
+  "commentaire": "Aucun dépôt visible à cet endroit."
+}
+
+### A11. Liste des citoyens (triés par points)
+GET {{base}}/api/admin/citoyens
+Authorization: Bearer {{tokenAdmin}}
+
+### A12. Créer un deuxième compte administrateur
+POST {{base}}/api/admin/administrateurs
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{
+  "prenom": "Moussa",
+  "nom": "Ndiaye",
+  "telephone": "33 800 00 01",
+  "email": "moussa.ndiaye@dakarpropre.sn",
+  "motDePasse": "AgentMairie2026"
+}
+
+### A13. Désactiver puis réactiver le compte d'Ousmane (id 3)
+PATCH {{base}}/api/admin/utilisateurs/3/actif
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "actif": false }
+
+###
+PATCH {{base}}/api/admin/utilisateurs/3/actif
+Authorization: Bearer {{tokenAdmin}}
+Content-Type: application/json
+
+{ "actif": true }
+
+### A14. Sécurité : un ADMIN ne peut pas créer de signalement citoyen → 403
+GET {{base}}/api/signalements/mes
+Authorization: Bearer {{tokenAdmin}}

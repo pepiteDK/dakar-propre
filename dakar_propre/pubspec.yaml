@@ -1,0 +1,39 @@
+name: dakar_propre
+description: "Dakar Propre – signalement des dépôts d'ordures sauvages."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Appels HTTP vers le backend Spring Boot
+  dio: ^5.11.1
+  # Coffre sécurisé du téléphone pour le jeton JWT
+  flutter_secure_storage: ^11.2.0
+  # État partagé (qui est connecté)
+  provider: ^6.1.6
+
+  # --- Étape 2 : écrans citoyen ---
+  # Position GPS (avec la demande d'autorisation)
+  geolocator: ^14.2.0
+  # Photo : appareil photo ou galerie
+  image_picker: ^1.2.4
+  # Carte OpenStreetMap (gratuite, sans clé)
+  flutter_map: ^8.3.2
+  latlong2: ^0.9.1
+  # Contrôle des photos sur le téléphone : refus des photos avec un visage
+  google_mlkit_face_detection: ^1.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

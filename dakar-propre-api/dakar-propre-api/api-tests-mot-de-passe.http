@@ -1,0 +1,35 @@
+### Tests « Mot de passe oublié » (3 étapes)
+### Le code n'est pas envoyé par un vrai SMS : il s'affiche dans la console d'IntelliJ (« SMS SIMULÉ »).
+
+@base = http://localhost:8080
+
+### 1. Demander un code pour Ousmane → regarde la console du backend
+POST {{base}}/api/auth/mot-de-passe-oublie
+Content-Type: application/json
+
+{ "telephone": "78 111 22 33" }
+
+### 2. Vérifier le code (remplace 123456 par le code affiché dans la console)
+###    → la réponse contient un "jeton" : copie-le dans l'étape 3
+POST {{base}}/api/auth/verifier-code
+Content-Type: application/json
+
+{ "telephone": "781112233", "code": "123456" }
+
+### 3. Choisir le nouveau mot de passe (colle le jeton)
+POST {{base}}/api/auth/reinitialiser
+Content-Type: application/json
+
+{ "jeton": "COLLE_LE_JETON_ICI", "motDePasse": "Nouveau2026" }
+
+### 4. Se connecter avec le nouveau mot de passe → 200
+POST {{base}}/api/auth/connexion
+Content-Type: application/json
+
+{ "telephone": "781112233", "motDePasse": "Nouveau2026" }
+
+### 5. Numéro sans compte → même réponse que pour un vrai compte (on ne révèle rien)
+POST {{base}}/api/auth/mot-de-passe-oublie
+Content-Type: application/json
+
+{ "telephone": "70 000 00 00" }

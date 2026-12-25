@@ -1,0 +1,15 @@
+# Secrets : jamais sur GitHub
+secrets.properties
+.env
+
+# Fichiers générés ou personnels
+*.zip
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Photos : jamais sur GitHub
+uploads/
+IMG/
